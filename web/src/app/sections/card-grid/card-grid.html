@@ -1,0 +1,27 @@
+<div class="cards" [style.--min.px]="min()">
+  @for (c of cards(); track c._key) {
+    <div class="svc tone-surface" data-reveal>
+      <fc-photo class="svc__img" ratio="4/3" [image]="c.image" alt="" sizes="(max-width: 640px) 100vw, (max-width: 1100px) 50vw, 25vw" />
+      <div class="svc__body">
+        <div class="svc__head">
+          <h3 class="h3 svc__title">
+            @if (c.href) { <a [routerLink]="c.href">{{ c.title }}</a> } @else { {{ c.title }} }
+          </h3>
+          @if (c.badge) { <span class="badge">{{ c.badge }}</span> }
+        </div>
+        @if (c.text?.length) {
+          <div class="svc__text"><fc-rich-text [value]="c.text" /></div>
+        }
+        @if (c.links?.length || c.href) {
+          <div class="svc__links">
+            @if (c.links?.length) {
+              @for (l of c.links; track l._key) { <a class="link" [routerLink]="l.href">{{ l.label }}</a> }
+            } @else {
+              <a class="link" [routerLink]="c.href" [attr.aria-label]="t().sections.discoverLabel + c.title">{{ t().sections.discover }}</a>
+            }
+          </div>
+        }
+      </div>
+    </div>
+  }
+</div>

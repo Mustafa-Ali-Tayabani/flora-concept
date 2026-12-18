@@ -1,0 +1,6 @@
+<fc-section-head [title]="section().title!" [num]="num()" />
+<ol class="tl">
+  @for (m of section().milestones; track m._key) {
+    <li data-reveal><span class="tl__y">{{ m.year }}</span><p>{{ m.text }}</p></li>
+  }
+</ol>

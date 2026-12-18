@@ -1,0 +1,34 @@
+@let s = section();
+@if (s.layout === 'vertical') {
+  <div class="split">
+    <div class="sticky side">
+      <fc-section-head [title]="s.title!" [num]="num()" [side]="true" />
+      @if (s.intro?.length) { <div class="prose prose--sm"><fc-rich-text [value]="s.intro" /></div> }
+      @if (s.image) { <fc-photo class="tall" ratio="5/4" [image]="s.image" alt="" sizes="(max-width: 860px) 100vw, 40vw" /> }
+    </div>
+    <ol class="timeline">
+      @for (st of s.steps; track st._key; let i = $index, last = $last) {
+        <li class="timeline__item" data-reveal>
+          @if (!last) { <span class="timeline__rail" aria-hidden="true"></span> }
+          <span class="timeline__n" [class.is-first]="i === 0" aria-hidden="true">{{ (i + 1).toString().padStart(2, '0') }}</span>
+          <div class="timeline__card">
+            @if (st.lead) { <h3 class="h3">{{ st.lead }}</h3> }
+            <div class="prose prose--sm prose--muted"><fc-rich-text [value]="st.text" /></div>
+          </div>
+        </li>
+      }
+    </ol>
+  </div>
+} @else {
+  <fc-section-head [title]="s.title!" [num]="num()" />
+  <ol class="steps">
+    @for (st of s.steps; track st._key; let i = $index) {
+      <li class="steps__item" data-reveal>
+        <span class="steps__n" aria-hidden="true">{{ (i + 1).toString().padStart(2, '0') }}</span>
+        @if (st.lead) { <h3 class="h3">{{ st.lead }}</h3> }
+        <div class="prose prose--steps"><fc-rich-text [value]="st.text" /></div>
+      </li>
+    }
+  </ol>
+  @if (s.intro?.length) { <div class="prose after"><fc-rich-text [value]="s.intro" /></div> }
+}

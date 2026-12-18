@@ -1,0 +1,37 @@
+@let s = section();
+<fc-section-head [title]="s.title!" [num]="num()">
+  @if (s.intro?.length) { <div class="prose"><fc-rich-text [value]="s.intro" /></div> }
+</fc-section-head>
+@if (s.photos?.length) {
+  <div class="photos">
+    @for (p of s.photos; track $index) { <fc-photo class="photos__img" ratio="3/2" [image]="p" sizes="(max-width: 640px) 100vw, 50vw" /> }
+  </div>
+}
+<div class="tdesk">
+  <table>
+    <thead><tr>@for (h of s.head; track $index) { <th scope="col">{{ h }}</th> }</tr></thead>
+    <tbody>
+      @for (r of s.rows; track r._key) {
+        <tr>
+          @for (c of r.cells; track $index; let first = $first) {
+            @if (first) { <th scope="row"><fc-rich-text [value]="c" [inline]="true" /></th> }
+            @else { <td><fc-rich-text [value]="c" [inline]="true" /></td> }
+          }
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
+<div class="tmob">
+  @for (r of s.rows; track r._key) {
+    <div class="tcard">
+      <div class="tcard__title"><fc-rich-text [value]="r.cells[0]" [inline]="true" /></div>
+      @for (c of r.cells.slice(1); track $index; let j = $index) {
+        <div class="tcard__row"><span class="small">{{ s.head[j + 1] }}</span><fc-rich-text [value]="c" [inline]="true" /></div>
+      }
+    </div>
+  }
+</div>
+@if (s.note?.length) {
+  <div class="note"><span class="leaf-dot" aria-hidden="true"><fc-leaf /></span><div class="prose"><fc-rich-text [value]="s.note" /></div></div>
+}

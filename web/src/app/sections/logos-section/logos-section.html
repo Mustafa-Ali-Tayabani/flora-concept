@@ -1,0 +1,6 @@
+<fc-section-head [title]="section().title!" [num]="num()" />
+<ul class="logos">
+  @for (l of section().logos; track $index) {
+    <li><fc-photo class="logo" ratio="3/1" [image]="l" sizes="20vw" position="50% 50%" /></li>
+  }
+</ul>

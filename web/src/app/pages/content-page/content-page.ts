@@ -6,18 +6,19 @@ import { FxService } from '../../core/fx/fx.service';
 import { SeoService } from '../../core/seo/seo.service';
 import { rememberOrigin } from '../../core/site/origin';
 import { SiteStore } from '../../core/site/site.store';
-import { AccentTitle } from '../../shared/accent-title';
-import { CtaButtons } from '../../shared/cta-buttons';
+import { AccentTitle } from '../../shared/accent-title/accent-title';
+import { CtaButtons } from '../../shared/cta-buttons/cta-buttons';
 import { LeafIcon } from '../../shared/icons';
 import { RichTextComponent } from '../../shared/rich-text/rich-text';
-import { CardGrid } from '../../sections/content-sections';
-import { BlogList } from '../blog/blog-list';
-import { FinalCta } from './final-cta';
-import { HomeHero, PageHero } from './heroes';
-import { Marquee } from './marquee';
-import { PageSections } from './page-sections';
-import { ProjectStory } from './project-story';
-import { SeasonalBanner } from './seasonal-banner';
+import { CardGrid } from '../../sections/card-grid/card-grid';
+import { BlogList } from '../blog/blog-list/blog-list';
+import { FinalCta } from './final-cta/final-cta';
+import { HomeHero } from './home-hero/home-hero';
+import { PageHero } from './page-hero/page-hero';
+import { Marquee } from './marquee/marquee';
+import { PageSections } from './page-sections/page-sections';
+import { ProjectStory } from './project-story/project-story';
+import { SeasonalBanner } from './seasonal-banner/seasonal-banner';
 
 /** Renders any CMS page; the template (home, hub, service, …) picks the layout. */
 @Component({

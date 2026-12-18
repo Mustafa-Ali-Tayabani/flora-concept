@@ -1,0 +1,18 @@
+@let s = section();
+<div class="feature">
+  <div class="split split--center" style="--l: 5fr; --r: 6fr">
+    <fc-photo class="feature__img" [image]="s.image" alt="" sizes="(max-width: 860px) 100vw, 45vw">
+      <span class="feature__shade" aria-hidden="true"></span>
+      @if (s.pills?.length) {
+        <ul class="feature__pills">
+          @for (p of s.pills; track $index) { <li>{{ p }}</li> }
+        </ul>
+      }
+    </fc-photo>
+    <div class="feature__txt">
+      <fc-section-head [title]="s.title!" [num]="num()" [side]="true" />
+      @if (s.quote) { <p class="feature__quote">{{ s.quote }}</p> }
+      <div class="prose prose--muted"><fc-rich-text [value]="s.body" /></div>
+    </div>
+  </div>
+</div>

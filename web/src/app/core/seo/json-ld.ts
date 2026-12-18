@@ -106,6 +106,7 @@ export function buildPageGraph(page: Page, s: SiteSettings): object {
     ...(pageTrail(page).length > 1 ? { breadcrumb: { '@id': `${url}#breadcrumb` } } : {}),
     ...(page.heroImage ? { primaryImageOfPage: imageUrl(s, page.heroImage.src) } : {}),
     ...(sd.type === 'AboutPage' ? { mainEntity: { '@id': `${s.siteUrl}/#organization` } } : {}),
+    ...(page.template === 'projects' ? { mainEntity: { '@id': `${url}#projects` } } : {}),
     ...(page.updatedAt ? { dateModified: page.updatedAt } : {}),
   });
   if (sd.type === 'Service') {
@@ -118,6 +119,35 @@ export function buildPageGraph(page: Page, s: SiteSettings): object {
       url,
       provider: { '@id': `${s.siteUrl}/#organization` },
       areaServed: (sd.areaServed ?? s.areas).map(area),
+    });
+  }
+  // Réalisations: each project story is an article about real work, with its photos.
+  if (page.project) {
+    const pr = page.project;
+    graph.push({
+      '@type': 'Article',
+      '@id': `${url}#project`,
+      headline: page.seo.title,
+      description: page.seo.description,
+      url,
+      mainEntityOfPage: { '@id': `${url}#webpage` },
+      inLanguage: page.lang === 'en' ? 'en-GB' : 'fr-FR',
+      image: pr.gallery.map((img) => imageUrl(s, img.src)),
+      author: { '@id': `${s.siteUrl}/#organization` },
+      publisher: { '@id': `${s.siteUrl}/#organization` },
+      about: pr.services.map((x) => ({ '@type': 'Service', name: x.name, url: abs(s, x.slug), provider: { '@id': `${s.siteUrl}/#organization` } })),
+      ...(pr.place ? { contentLocation: { '@type': 'Place', name: pr.place } } : {}),
+      ...(page.updatedAt ? { dateModified: page.updatedAt } : {}),
+    });
+  }
+  // Réalisations list: the projects, in order.
+  if (page.template === 'projects') {
+    const cards = page.sections.flatMap((x) => (x._type === 'sectionCards' ? x.cards : [])).filter((c) => c.href);
+    graph.push({
+      '@type': 'ItemList',
+      '@id': `${url}#projects`,
+      numberOfItems: cards.length,
+      itemListElement: cards.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.title, url: abs(s, c.href!) })),
     });
   }
   if (pageTrail(page).length > 1) graph.push(breadcrumb(s, pageTrail(page)));

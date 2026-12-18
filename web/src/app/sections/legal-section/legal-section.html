@@ -1,0 +1,22 @@
+<div class="legal">
+  @for (p of section().parts; track p._key) {
+    <div class="part">
+      @if (p.heading) { <h2 class="h3 part__h">{{ p.heading }}</h2> }
+      <div class="prose"><fc-rich-text [value]="p.body" /></div>
+      @if (p.table; as t) {
+        <div class="ltable">
+          @for (r of t.rows; track r._key) {
+            <dl class="lrow">
+              @for (c of r.cells; track $index; let j = $index) {
+                <div><dt class="small">{{ t.head[j] }}</dt><dd><fc-rich-text [value]="c" [inline]="true" /></dd></div>
+              }
+            </dl>
+          }
+        </div>
+      }
+    </div>
+  }
+  @if (section().showConsentButton) {
+    <div><button type="button" class="btn btn--outline" data-action="manage-cookies">{{ t().sections.manageCookies }}</button></div>
+  }
+</div>

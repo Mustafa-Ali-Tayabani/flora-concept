@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { Section } from './core/content/content.models';
 import { floraImageLoader } from './core/media/image-loader';
-import { splitAccent } from './shared/accent-title';
+import { splitAccent } from './shared/accent-title/accent-title';
 import { toNodes } from './shared/rich-text/portable-text';
-import { bentoLayout } from './sections/bento';
+import { bentoLayout } from './sections/bento/bento';
 import { contactIsValid } from './sections/quote-form/quote-form';
-import { splitAnswer } from './pages/content-page/heroes';
-import { sectionRows } from './pages/content-page/page-sections';
-import { inSeason } from './pages/content-page/seasonal-banner';
+import { splitAnswer } from './pages/content-page/page-hero/page-hero';
+import { sectionRows } from './pages/content-page/page-sections/page-sections';
+import { inSeason } from './pages/content-page/seasonal-banner/seasonal-banner';
 
 describe('splitAccent', () => {
   it('puts the last word in the accent and keeps punctuation upright', () => {

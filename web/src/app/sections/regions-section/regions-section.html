@@ -1,0 +1,22 @@
+@let s = section();
+<fc-section-head [title]="s.title!" [num]="num()" />
+<div class="regions">
+  @for (r of s.regions; track r._key) {
+    <div class="region" [class.region--photo]="!!r.image" data-reveal>
+      @if (r.image) {
+        <fc-photo class="region__bg" [image]="r.image" alt="" sizes="(max-width: 860px) 100vw, 50vw" />
+        <span class="region__shade" aria-hidden="true"></span>
+      }
+      @if (r.tag) { <span class="region__tag">{{ r.tag }}</span> }
+      <h3 class="region__title"><fc-accent [text]="r.title" /></h3>
+      <ul class="region__cities">
+        @for (c of r.cities; track $index) { <li>{{ c }}</li> }
+      </ul>
+      <div class="region__links">
+        @for (l of r.links; track l._key) {
+          <a class="btn btn--sm region__btn" [routerLink]="l.href">{{ l.label }} <fc-leaf /></a>
+        }
+      </div>
+    </div>
+  }
+</div>

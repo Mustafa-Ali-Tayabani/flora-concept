@@ -19,6 +19,7 @@
     "build:strict": "npm run content:sync && npm run content:guard -- --strict && npm run build -w web && node scripts/postbuild.mjs",
     "preview": "node scripts/preview-server.mjs",
     "test": "npm run test -w web -- --watch=false",
+    "test:e2e": "playwright test",
     "test:redirects": "node --env-file-if-exists=.env scripts/check-redirects.mjs",
     "audit:site": "node scripts/audit-site.mjs",
     "studio": "npm run dev -w studio",
@@ -29,6 +30,7 @@
     "@fontsource-variable/bricolage-grotesque": "^5.2.10",
     "@fontsource-variable/familjen-grotesk": "^5.2.8",
     "@fontsource/instrument-serif": "^5.2.8",
+    "@playwright/test": "^1.66.1",
     "@sanity/client": "^7.12.0",
     "sharp": "^0.34.5"
   }

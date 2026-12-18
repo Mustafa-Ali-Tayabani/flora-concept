@@ -6,10 +6,10 @@ import { filter } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavGroup } from '../../core/content/content.models';
 import { SiteStore } from '../../core/site/site.store';
-import { AccentTitle } from '../../shared/accent-title';
+import { AccentTitle } from '../../shared/accent-title/accent-title';
 import { ChevronIcon, LeafIcon } from '../../shared/icons';
-import { Photo } from '../../shared/photo';
-import { LangSwitch } from '../lang-switch';
+import { Photo } from '../../shared/photo/photo';
+import { LangSwitch } from '../lang-switch/lang-switch';
 
 /**
  * G1 · header. Desktop: single row, mega dropdowns on hover/focus/click.

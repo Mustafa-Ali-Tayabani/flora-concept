@@ -77,10 +77,22 @@ for (const p of index.pages) {
       if (types.includes('FAQPage')) fail(p.slug, 'FAQPage schema is not allowed');
       if (types.includes('LocalBusiness') && !LOCAL_BUSINESS_OK.includes(p.slug)) fail(p.slug, 'LocalBusiness only allowed for the Gémenos base (home, Marseille)');
       if (p.template === 'service' && !types.includes('Service')) fail(p.slug, 'Service schema missing');
+      if (p.template === 'project' && !types.includes('Article')) fail(p.slug, 'project Article schema missing');
+      if (p.template === 'projects' && !types.includes('ItemList')) fail(p.slug, 'Réalisations ItemList schema missing');
     } catch (e) {
       fail(p.slug, `invalid JSON-LD: ${e.message}`);
     }
   } else if (p.template !== 'notFound') fail(p.slug, 'JSON-LD missing');
+
+  // Social preview: a JPEG that exists in the build, with its size.
+  const og = (html.match(/<meta property="og:image" content="([^"]+)"/) || [])[1];
+  if (!og) fail(p.slug, 'og:image missing');
+  else if (og.startsWith(SITE)) {
+    const f = join(OUT, og.slice(SITE.length));
+    const ok = await readFile(f).then((b) => b[0] === 0xff && b[1] === 0xd8, () => false);
+    if (!ok) fail(p.slug, `og:image is not a JPEG in the build: ${og}`);
+  }
+  if (!/<meta property="og:image:width" content="1200"/.test(html)) fail(p.slug, 'og:image:width missing');
 
   if (!html.includes(`href="${lang === 'en' ? '/en/quote/' : '/devis/'}"`)) fail(p.slug, 'no « devis » link');
   if (!/href="tel:\+\d+"/.test(html)) fail(p.slug, 'no « Appeler » tel: link');
@@ -99,6 +111,13 @@ const sitemap = await readFile(join(OUT, 'sitemap.xml'), 'utf8');
 const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
 const expected = [...index.pages.filter((p) => !p.noindex && p.template !== 'notFound').map((p) => SITE + p.slug), ...index.posts.map((p) => `${SITE}/blog/${p.slug}/`)];
 if (locs.length !== expected.length || expected.some((u) => !locs.includes(u))) errors.push('sitemap.xml does not match the indexable pages and published posts');
+// Image sitemap: every image entry must exist in the build.
+for (const m of sitemap.matchAll(/<image:loc>([^<]+)<\/image:loc>/g)) {
+  const u = m[1].replace(/&amp;/g, '&');
+  if (!u.startsWith(SITE)) continue;
+  await readFile(join(OUT, u.slice(SITE.length))).catch(() => errors.push(`sitemap image missing from the build: ${u}`));
+}
+if (!/<image:image>/.test(sitemap)) errors.push('sitemap.xml has no image entries');
 const now = new Date(index.generatedAt);
 for (const post of index.posts) if (new Date(post.pubDate) > now) errors.push(`future-dated post published: ${post.slug}`);
 

@@ -1,0 +1,6 @@
+:host { display: contents; }
+strong { font-weight: 600; }
+.rt-action {
+  background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer;
+  text-decoration: underline; text-decoration-color: var(--lime-brand); text-decoration-thickness: 2px; text-underline-offset: 3px;
+}

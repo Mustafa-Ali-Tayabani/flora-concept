@@ -1,0 +1,5 @@
+:host { display: flex; flex-direction: column; gap: 16px; margin-bottom: clamp(28px, 3.4vw, 44px); max-width: 960px; }
+:host(.is-side) { margin-bottom: 0; }
+.num { display: flex; align-items: center; gap: 12px; color: var(--ac); }
+.num__n { font-family: var(--font-serif); font-style: italic; font-size: 26px; line-height: 1; }
+.num__rule { width: 36px; height: 1px; background: currentColor; opacity: 0.6; }

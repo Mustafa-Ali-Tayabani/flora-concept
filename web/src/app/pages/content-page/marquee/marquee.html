@@ -1,0 +1,16 @@
+<div class="marquee" aria-hidden="true">
+  <div class="marquee__track">
+    @for (w of loop(); track $index; let i = $index) {
+      <span class="marquee__item">
+        {{ w }}
+        <svg width="0.9em" height="0.9em" viewBox="0 0 48 48" fill="none" stroke="#3d5a40" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+          @switch (i % 3) {
+            @case (0) { <path d="M24 4L12 20h6L9 32h10l-7 8h24l-7-8h10l-9-12h6Z" /><path d="M24 40v5" /> }
+            @case (1) { <circle cx="24" cy="18" r="13" /><path d="M24 45V22M24 30l-6-6M24 27l5-5" /> }
+            @default { <path d="M24 45V26" /><path d="M24 26c-9 1-15-5-15-12 6-1 12 2 15 8M24 26c9 1 15-5 15-12-6-1-12 2-15 8M24 22c-3-7-1-13 0-17 1 4 3 10 0 17" /> }
+          }
+        </svg>
+      </span>
+    }
+  </div>
+</div>

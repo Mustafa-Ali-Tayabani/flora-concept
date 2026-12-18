@@ -1,0 +1,8 @@
+@let s = section();
+@if (s.title) {
+  <fc-section-head [title]="s.title" [num]="num()">
+    @if (s.intro?.length) { <div class="prose"><fc-rich-text [value]="s.intro" /></div> }
+  </fc-section-head>
+}
+<fc-card-grid [cards]="s.cards" [min]="s.cards.length > 6 ? 240 : outdoor() ? 250 : 300" />
+@if (s.outro?.length) { <div class="prose outro"><fc-rich-text [value]="s.outro" /></div> }

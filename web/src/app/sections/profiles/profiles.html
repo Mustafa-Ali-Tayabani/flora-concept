@@ -1,0 +1,19 @@
+<div class="grid">
+  @for (it of section().items; track it._key; let i = $index) {
+    <a class="profile" [routerLink]="it.href" data-reveal>
+      <fc-photo class="profile__bg" [image]="it.image" alt="" sizes="(max-width: 860px) 100vw, 33vw" />
+      <span class="profile__shade" aria-hidden="true"></span>
+      <span class="profile__top">
+        <span class="profile__n" aria-hidden="true">0{{ i + 1 }}</span>
+        @if (it.tag) { <span class="profile__tag">{{ it.tag }}</span> }
+      </span>
+      <span class="profile__bottom">
+        <span class="profile__body">
+          <span class="profile__title">{{ it.title }}</span>
+          <span class="profile__text"><fc-rich-text [value]="it.text" [inline]="true" /></span>
+        </span>
+        <span class="leaf-dot leaf-dot--lg" aria-hidden="true"><fc-leaf /></span>
+      </span>
+    </a>
+  }
+</div>

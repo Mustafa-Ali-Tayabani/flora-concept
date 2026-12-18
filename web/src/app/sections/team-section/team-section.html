@@ -1,0 +1,11 @@
+<fc-section-head [title]="section().title!" [num]="num()" />
+<ul class="team">
+  @for (p of section().members; track p._id) {
+    <li class="member" [id]="p._id" data-reveal>
+      <fc-photo class="member__img" ratio="1/1" [image]="p.photo" sizes="(max-width: 640px) 50vw, 25vw" />
+      <h3 class="h3">{{ p.name }}</h3>
+      <p class="small">{{ p.role }}</p>
+      @if (p.bio) { <p class="small">{{ p.bio }}</p> }
+    </li>
+  }
+</ul>

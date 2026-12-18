@@ -1,0 +1,5 @@
+@if (image(); as img) {
+  <img [ngSrc]="img.src" fill [sizes]="sizes()" [alt]="alt() ?? img.alt" [priority]="priority()" [loading]="priority() ? undefined : loading()"
+    [style.object-position]="img.position || position()" />
+}
+<ng-content />

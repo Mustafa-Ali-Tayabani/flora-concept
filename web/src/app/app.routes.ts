@@ -24,7 +24,7 @@ export const routes: Routes = [
   { path: 'realisations/:slug', component: ContentPage, data: { lang: 'fr', base: '/realisations/' }, resolve: { page: pageResolver }, runGuardsAndResolvers: 'paramsChange' },
   { path: 'en/projects/:slug', component: ContentPage, data: { lang: 'en', base: '/en/projects/' }, resolve: { page: pageResolver }, runGuardsAndResolvers: 'paramsChange' },
   { path: 'en/:slug', component: ContentPage, data: { lang: 'en' }, resolve: { page: pageResolver }, runGuardsAndResolvers: 'paramsChange' },
-  { path: 'blog/:post', loadComponent: () => import('./pages/blog/post-page').then((m) => m.PostPage), resolve: { post: postResolver } },
+  { path: 'blog/:post', loadComponent: () => import('./pages/blog/post-page/post-page').then((m) => m.PostPage), resolve: { post: postResolver } },
   { path: ':slug', component: ContentPage, data: { lang: 'fr' }, resolve: { page: pageResolver }, runGuardsAndResolvers: 'paramsChange' },
   { path: '**', component: ContentPage, data: { slug: '/404/', lang: 'fr' }, resolve: { page: pageResolver } },
 ];

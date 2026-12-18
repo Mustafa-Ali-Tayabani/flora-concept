@@ -1,0 +1,5 @@
+@let s = section();
+<fc-section-head [title]="s.title!" [num]="num()">
+  @if (s.intro?.length) { <div class="prose"><fc-rich-text [value]="s.intro" /></div> }
+</fc-section-head>
+<fc-bento [items]="items()" [image]="s.image" />

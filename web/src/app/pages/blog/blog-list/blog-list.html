@@ -1,0 +1,20 @@
+@let list = posts() ?? [];
+@if (list.length) {
+  <section class="band">
+    <div class="wrap">
+        <ul class="posts">
+          @for (p of list; track p.slug) {
+            <li class="post tone-surface" data-reveal>
+              <fc-photo class="post__img" ratio="4/3" [image]="p.image" alt="" sizes="(max-width: 640px) 100vw, 33vw" />
+              <div class="post__body">
+                <time class="small" [attr.datetime]="p.pubDate">{{ p.pubDate | date: 'd MMMM y' : undefined : t().locale }}</time>
+                <h2 class="h3 post__title"><a [routerLink]="['/blog', p.slug]">{{ p.title }}</a></h2>
+                <p class="post__excerpt">{{ p.excerpt }}</p>
+                <span class="link post__more" aria-hidden="true">{{ t().blog.read }}</span>
+              </div>
+            </li>
+          }
+        </ul>
+    </div>
+  </section>
+}

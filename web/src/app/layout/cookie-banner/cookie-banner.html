@@ -1,0 +1,25 @@
+@if (consent.bannerOpen()) {
+  <div class="ck" role="dialog" aria-labelledby="ck-text" aria-modal="false">
+    <p id="ck-text">
+      {{ t().cookies.text }}
+      <a [routerLink]="t().routes.cookies">{{ t().cookies.policy }}</a>
+    </p>
+    @if (consent.customizing()) {
+      <fieldset class="ck__opts">
+        <legend class="visually-hidden">{{ t().cookies.choices }}</legend>
+        <label><input type="checkbox" checked disabled /> {{ t().cookies.necessary }}</label>
+        <label><input type="checkbox" [checked]="analytics()" (change)="analytics.set(!analytics())" /> {{ t().cookies.analytics }}</label>
+        <label><input type="checkbox" [checked]="ergonomics()" (change)="ergonomics.set(!ergonomics())" /> {{ t().cookies.ergonomics }}</label>
+      </fieldset>
+    }
+    <div class="ck__btns">
+      <button type="button" (click)="consent.acceptAll()">{{ t().cookies.acceptAll }}</button>
+      <button type="button" (click)="consent.refuseAll()">{{ t().cookies.refuseAll }}</button>
+      @if (consent.customizing()) {
+        <button type="button" (click)="consent.save({ analytics: analytics(), ergonomics: ergonomics() })">{{ t().cookies.save }}</button>
+      } @else {
+        <button type="button" (click)="customize()">{{ t().cookies.customize }}</button>
+      }
+    </div>
+  </div>
+}

@@ -1,0 +1,10 @@
+:host { display: block; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 24px; }
+.case { display: flex; flex-direction: column; gap: 10px; }
+.case__media { display: block; border-radius: 22px; overflow: hidden; margin-bottom: 8px; }
+.case__media fc-photo { transition: transform 0.6s var(--ease-out); }
+.case__media:hover fc-photo { transform: scale(1.03); }
+.case__img { border-radius: 22px; }
+.case__link { color: inherit; text-decoration: underline; text-decoration-color: var(--ac); text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.case__link:hover { color: var(--ac); }
+.case__title { font-size: 16px; line-height: 1.45; color: var(--fg); }

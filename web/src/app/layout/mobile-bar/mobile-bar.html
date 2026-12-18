@@ -1,0 +1,6 @@
+@if (visible()) {
+  <nav class="bar" [attr.aria-label]="site.t().cta.quickActions">
+    <a class="btn btn--primary" [routerLink]="site.t().routes.quote">{{ site.t().cta.shortQuote }}</a>
+    <a class="btn btn--outline" [href]="'tel:' + site.phone().e164" [attr.data-zone]="site.zone()">{{ site.t().cta.call }}</a>
+  </nav>
+}

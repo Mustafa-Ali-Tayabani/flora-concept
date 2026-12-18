@@ -1,0 +1,28 @@
+@let s = section();
+@switch (s.variant) {
+  @case ('wide') {
+    <fc-section-head [title]="s.title!" [num]="num()" />
+    @if (s.image) { <fc-photo class="wide" ratio="21/9" [image]="s.image" sizes="100vw" /> }
+    <div class="prose"><fc-rich-text [value]="s.body" /></div>
+  }
+  @case ('highlight') {
+    <div class="highlight">
+      <div class="split" style="--l: 7fr; --r: 5fr">
+        <div class="stack">
+          <fc-section-head [title]="s.title!" [num]="num()" [side]="true" />
+          <div class="prose"><fc-rich-text [value]="s.body" /></div>
+        </div>
+        @if (s.image) { <fc-photo ratio="4/3" class="rounded" [image]="s.image" sizes="(max-width: 860px) 100vw, 40vw" /> }
+      </div>
+    </div>
+  }
+  @default {
+    <div class="split" [class.flip]="flip()" [style.--l]="flip() ? '5fr' : '7fr'" [style.--r]="flip() ? '7fr' : '5fr'">
+      <div class="sticky stack" style="--gap: 22px">
+        <fc-section-head [title]="s.title!" [num]="num()" [side]="true" />
+        <div class="prose"><fc-rich-text [value]="s.body" /></div>
+      </div>
+      @if (s.image) { <fc-photo class="tall" [image]="s.image" alt="" sizes="(max-width: 860px) 100vw, 40vw" /> }
+    </div>
+  }
+}

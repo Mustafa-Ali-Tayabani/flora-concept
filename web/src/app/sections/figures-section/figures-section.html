@@ -1,0 +1,6 @@
+<fc-section-head [title]="section().title!" [num]="num()" />
+<dl class="figures">
+  @for (f of section().figures; track f._key) {
+    <div class="figure"><dt class="small">{{ f.label }}</dt><dd>{{ f.value }}</dd></div>
+  }
+</dl>

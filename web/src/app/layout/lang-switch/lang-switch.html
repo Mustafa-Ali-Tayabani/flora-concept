@@ -1,0 +1,13 @@
+<nav class="lang" [attr.aria-label]="site.t().langSwitch.label">
+  @for (l of links(); track l.lang) {
+    <a
+      [routerLink]="l.href"
+      [attr.hreflang]="l.lang"
+      [attr.lang]="l.lang"
+      [attr.aria-current]="l.current ? 'true' : null"
+      [attr.title]="l.name"
+      [class.is-on]="l.current"
+      >{{ l.lang.toUpperCase() }}</a
+    >
+  }
+</nav>

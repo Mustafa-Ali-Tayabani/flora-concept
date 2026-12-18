@@ -87,7 +87,7 @@
         <span class="leaf-dot call__icon" aria-hidden="true"><fc-phone-icon /></span>
         <span class="call__txt">
           <span class="call__label">{{ p.label }}</span>
-          <span class="call__num">{{ phone().display }}</span>
+          <span class="call__num tel-num">{{ phone().display }}</span>
           @if (p.detail?.length) { <span class="small"><fc-rich-text [value]="p.detail" [inline]="true" /></span> }
         </span>
       </a>

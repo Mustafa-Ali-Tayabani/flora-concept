@@ -7,9 +7,9 @@ import { AnalyticsService } from '../../core/analytics/analytics.service';
 import { readOrigin } from '../../core/site/origin';
 import { SiteStore } from '../../core/site/site.store';
 import { LeafIcon, PhoneIcon } from '../../shared/icons';
-import { Photo } from '../../shared/photo';
+import { Photo } from '../../shared/photo/photo';
 import { RichTextComponent } from '../../shared/rich-text/rich-text';
-import { AccentTitle } from '../../shared/accent-title';
+import { AccentTitle } from '../../shared/accent-title/accent-title';
 
 type Field = 'nom' | 'contact' | 'besoin';
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;

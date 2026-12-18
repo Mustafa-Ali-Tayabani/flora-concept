@@ -52,6 +52,11 @@ a {
   text-decoration: none;
 }
 
+/* A phone number never breaks across lines (only the number, never a whole card). */
+.tel-num {
+  white-space: nowrap;
+}
+
 button,
 input,
 select,

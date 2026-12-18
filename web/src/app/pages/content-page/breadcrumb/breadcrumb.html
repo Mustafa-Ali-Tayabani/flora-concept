@@ -1,0 +1,10 @@
+<nav [attr.aria-label]="t().breadcrumb.label">
+  <ol>
+    @for (t of trail(); track t.path; let last = $last) {
+      <li>
+        @if (last) { <span class="current" aria-current="page">{{ t.name }}</span> }
+        @else { <a [routerLink]="t.path">{{ t.name }}</a><span class="sep" aria-hidden="true">/</span> }
+      </li>
+    }
+  </ol>
+</nav>

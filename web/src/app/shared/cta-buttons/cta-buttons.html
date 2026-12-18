@@ -1,0 +1,4 @@
+<div class="btn-row">
+  <a class="btn btn--primary" [routerLink]="site.t().routes.quote">{{ label() ?? site.t().cta.quote }} <fc-leaf /></a>
+  <a class="btn btn--outline" [href]="'tel:' + phone().e164" [attr.data-zone]="site.zone()" [attr.aria-label]="site.t().cta.callNumber + phone().display">{{ site.t().cta.call }}</a>
+</div>

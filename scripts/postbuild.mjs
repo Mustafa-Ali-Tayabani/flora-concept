@@ -2,7 +2,8 @@
 /**
  * Post-build for the static site (web/dist/web/browser), ready to upload to the
  * web root (Hostinger: public_html/):
- *   - sitemap.xml (indexable pages + published posts only) and robots.txt
+ *   - sitemap.xml (indexable pages + published posts only, with their images) and robots.txt
+ *   - img/og/<name>.jpg: 1200×630 JPEG social preview of each page image
  *   - 404.html for ErrorDocument
  *   - Content-Security-Policy with the sha256 of every inline script
  *   - .htaccess: HTTPS + canonical host, trailing slash, caching, compression,
@@ -14,6 +15,7 @@ import { createHash } from 'node:crypto';
 import { cp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import sharp from 'sharp';
 import { htaccessFor, loadRedirects, loadSpamSlugs } from './lib/redirects.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -175,23 +177,60 @@ ErrorDocument 410 /404.html
 `;
 await writeFile(join(OUT, '.htaccess'), htaccess);
 
+// --- Social preview images ---------------------------------------------------------
+// og:image must be a format every network renders: 1200×630 JPEG per page image
+// (WebP is not shown everywhere). Same naming as ogImageUrl() in seo.service.ts.
+const pageDocs = await Promise.all(index.pages.map(async (p) => ({ ...p, doc: JSON.parse(await readFile(join(OUT, 'content/pages', `${p.file}.json`), 'utf8')) })));
+const postDocs = await Promise.all(index.posts.map(async (p) => JSON.parse(await readFile(join(OUT, 'content/posts', `${p.slug}.json`), 'utf8'))));
+const ogNames = new Set([settings.logo.src, ...pageDocs.map((p) => p.doc.heroImage?.src), ...postDocs.map((p) => p.image?.src)].filter((src) => src?.startsWith('/img/')).map((src) => src.slice(5)));
+const originals = join(ROOT, 'content/media/originals');
+const originalFiles = await readdir(originals);
+await mkdir(join(OUT, 'img/og'), { recursive: true });
+for (const name of ogNames) {
+  const file = originalFiles.find((f) => f.replace(/\.[^.]+$/, '') === name);
+  if (!file) throw new Error(`og:image: no original for ${name}`);
+  const img = sharp(join(originals, file)).rotate();
+  // The logo is centred on the brand green; photos are cropped on their most interesting area.
+  const out = name === settings.logo.src.slice(5)
+    ? img.resize(420, 420, { fit: 'contain', background: '#12201a' }).flatten({ background: '#12201a' }).extend({ top: 105, bottom: 105, left: 390, right: 390, background: '#12201a' })
+    : img.resize(1200, 630, { fit: 'cover', position: sharp.strategy.attention });
+  await out.jpeg({ quality: 80, mozjpeg: true }).toFile(join(OUT, 'img/og', `${name}.jpg`));
+}
+
 // --- Sitemap + robots ------------------------------------------------------------
 const today = index.generatedAt.slice(0, 10);
+const esc = (u) => u.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const imgUrl = (src) => (src.startsWith('http') ? src : `${SITE}${src}-1440.webp`);
+/** Every photo shown on a page (hero, sections, project gallery), for image search. */
+function pageImages(node, found = new Set()) {
+  if (Array.isArray(node)) node.forEach((n) => pageImages(n, found));
+  else if (node && typeof node === 'object') {
+    if (typeof node.src === 'string' && 'width' in node && node.src !== settings.logo.src) found.add(imgUrl(node.src));
+    else Object.values(node).forEach((v) => pageImages(v, found));
+  }
+  return found;
+}
 const urls = [
-  ...index.pages
+  ...pageDocs
     .filter((p) => !p.noindex && p.template !== 'notFound')
-    .map((p) => ({ loc: SITE + p.slug, lastmod: (p.updatedAt ?? index.generatedAt).slice(0, 10), alternates: p.alternates?.fr && p.alternates?.en ? p.alternates : null })),
-  ...index.posts.map((p) => ({ loc: `${SITE}/blog/${p.slug}/`, lastmod: (p.updatedAt ?? p.pubDate).slice(0, 10) })),
+    .map((p) => ({
+      loc: SITE + p.slug,
+      lastmod: (p.updatedAt ?? index.generatedAt).slice(0, 10),
+      alternates: p.alternates?.fr && p.alternates?.en ? p.alternates : null,
+      images: [...pageImages({ hero: p.doc.heroImage, answer: p.doc.answerImage, sections: p.doc.sections, project: p.doc.project })],
+    })),
+  ...postDocs.map((p) => ({ loc: `${SITE}/blog/${p.slug}/`, lastmod: (p.updatedAt ?? p.pubDate).slice(0, 10), images: p.image ? [imgUrl(p.image.src)] : [] })),
 ];
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
 ${urls
   .map((u) => {
     const alt = u.alternates
       ? ['fr', 'en'].map((l) => `<xhtml:link rel="alternate" hreflang="${l}" href="${SITE}${u.alternates[l]}"/>`).join('') +
         `<xhtml:link rel="alternate" hreflang="x-default" href="${SITE}${u.alternates.fr}"/>`
       : '';
-    return `  <url><loc>${u.loc}</loc><lastmod>${u.lastmod || today}</lastmod>${alt}</url>`;
+    const imgs = u.images.map((i) => `<image:image><image:loc>${esc(i)}</image:loc></image:image>`).join('');
+    return `  <url><loc>${u.loc}</loc><lastmod>${u.lastmod || today}</lastmod>${alt}${imgs}</url>`;
   })
   .join('\n')}
 </urlset>

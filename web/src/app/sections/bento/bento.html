@@ -1,0 +1,22 @@
+@let l = layout();
+<div class="bento" [class.bento--odd]="l.odd" [style.--cols]="l.cols">
+  @if (image()) {
+    <fc-photo class="bento__img" [class.bento__img--tall]="l.tall" [image]="image()" alt="" sizes="(max-width: 640px) 100vw, (max-width: 1100px) 50vw, 33vw" />
+  }
+  @for (it of items(); track it.key; let i = $index) {
+    <div class="card" [class.card--feat]="i === 0" data-reveal>
+      <div class="card__top">
+        <span class="card__n">{{ (i + 1).toString().padStart(2, '0') }}</span>
+        <span class="leaf-dot" aria-hidden="true"><fc-leaf /></span>
+      </div>
+      @if (it.lead) {
+        <h3 class="card__title">
+          @if (it.href) { <a [routerLink]="it.href">{{ it.lead }}</a> } @else { {{ it.lead }} }
+        </h3>
+        <div class="card__text prose prose--sm"><fc-rich-text [value]="it.text" /></div>
+      } @else {
+        <h3 class="card__title card__title--only"><fc-rich-text [value]="it.text" [inline]="true" /></h3>
+      }
+    </div>
+  }
+</div>

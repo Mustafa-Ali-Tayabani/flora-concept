@@ -1,0 +1,4 @@
+:host { display: block; }
+.figures { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 24px; }
+.figure { display: flex; flex-direction: column-reverse; gap: 8px; padding-top: 20px; border-top: 1px solid var(--ln); }
+dd { margin: 0; font-family: var(--font-display); font-weight: 500; font-size: clamp(48px, 6vw, 88px); line-height: 1; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; }

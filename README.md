@@ -15,13 +15,15 @@ Read the brief first: `design/uploads/floraconcept-livraison-dev-2026-10-08/READ
 web/            Angular app (SSG)
   src/app/core/      content loading, SEO + JSON-LD, consent, analytics, images, motion
   src/app/layout/    header, footer, mobile bar, cookie banner
-  src/app/sections/  one component per design section (S3…S22)
-  src/app/pages/     page templates (home, hub, service, city, about, FAQ, quote, blog, legal, 404)
+  src/app/sections/  one folder per design section (S3…S22): name.ts + name.html + name.scss
+  src/app/pages/     content page (every CMS page; its template picks the layout) + its parts, blog
+  src/app/shared/    small reusable components (photo, buttons, rich text, headings, icons)
   public/            fonts, optimised images, generated content JSON
 studio/         Sanity Studio (schemas mirror web/src/app/core/content/content.models.ts)
 content/        seed content (generated from the delivered Markdown) + original images
 server/         PHP quote endpoint + config template
 scripts/        content import/sync, build, post-build, audits, redirects
+e2e/            Playwright end-to-end tests (run on the build)
 redirects/      legacy-domain spam list
 design/         design hand-off and content delivery (source of truth, read-only)
 ```
@@ -38,6 +40,7 @@ Requires **Node ≥ 24.15** (see `.nvmrc`; Angular 22 refuses older versions). O
 | `npm run build:strict` | Same, but **fails while client data is missing** (use for go-live) |
 | `npm run preview` | Serves the production build with the same routing, headers and CSP (http://localhost:4300, mocked quote API) |
 | `npm test` | Unit tests (Vitest) |
+| `npm run test:e2e` | End-to-end tests on the build (Playwright, desktop 1440px, phone 412px, small phone 320px): every page without console error, failed request or content wider than the screen; menus, language switch, quote form, cookie consent. First run: `npx playwright install chromium` |
 | `npm run audit:site` | Acceptance checks on the build (titles, H1, canonicals, JSON-LD, CTAs, no prices/placeholders/encoding errors, sitemap) |
 | `npm run content:guard` | Lists every `{{A_FOURNIR}}` still pending, per page |
 | `npm run test:redirects` | Tests 100 % of `REDIRECTIONS.md` against the legacy domains |

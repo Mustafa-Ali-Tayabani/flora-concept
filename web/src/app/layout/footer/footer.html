@@ -23,7 +23,7 @@
     <div class="ft__bottom">
       <p class="ft__nap" translate="no">
         {{ st.siteName }} · {{ st.address.locality }} ({{ st.address.postalCode?.slice(0, 2) }})
-        · <a [href]="'tel:' + st.phones.default.e164" data-zone="marseille">{{ st.phones.default.display }}</a>
+        · <a [href]="'tel:' + st.phones.default.e164" data-zone="marseille" class="tel-num">{{ st.phones.default.display }}</a>
       </p>
       <p>{{ st.footer.regionsLine }}</p>
       <ul class="ft__legal">

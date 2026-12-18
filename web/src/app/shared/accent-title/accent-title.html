@@ -1,0 +1,6 @@
+@let p = parts();
+@if (p.last) {
+  {{ p.pre }} <em class="accent">{{ p.last }}</em>{{ p.punct }}
+} @else {
+  {{ text() }}
+}

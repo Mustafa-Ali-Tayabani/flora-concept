@@ -1,0 +1,18 @@
+<fc-section-head [title]="section().title!" [num]="num()" />
+<div class="grid">
+  @for (c of section().cases; track c._key) {
+    <article class="case" data-reveal>
+      @if (c.href) {
+        <a class="case__media" [routerLink]="c.href" tabindex="-1" aria-hidden="true">
+          <fc-photo class="case__img" ratio="3/2" [image]="c.image" alt="" sizes="(max-width: 860px) 100vw, 33vw" />
+        </a>
+      } @else {
+        <fc-photo class="case__img" ratio="3/2" [image]="c.image" alt="" sizes="(max-width: 860px) 100vw, 33vw" />
+      }
+      <h3 class="h3">@if (c.href) { <a class="case__link" [routerLink]="c.href">{{ c.client }}</a> } @else { {{ c.client }} }</h3>
+      @if (c.title) { <p class="case__title">{{ c.title }}</p> }
+      <p class="small">@if (c.city) { {{ c.city }} · }{{ c.service }}</p>
+      @if (c.since) { <p class="small">{{ c.since }}</p> }
+    </article>
+  }
+</div>

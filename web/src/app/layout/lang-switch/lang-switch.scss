@@ -1,0 +1,8 @@
+.lang { display: flex; align-items: center; gap: 2px; padding: 3px; border-radius: 999px; border: 1px solid rgba(241, 236, 225, 0.22); }
+a {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 40px; min-height: 40px; padding: 0 8px;
+  border-radius: 999px; font-size: 12px; font-weight: 600; letter-spacing: 0.1em; color: rgba(241, 236, 225, 0.75);
+  transition: background 0.2s, color 0.2s;
+}
+a:hover { color: var(--cream); }
+a.is-on { background: var(--cream); color: var(--forest); }

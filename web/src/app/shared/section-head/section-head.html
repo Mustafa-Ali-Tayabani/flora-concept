@@ -1,0 +1,5 @@
+@if (num()) {
+  <span class="num" aria-hidden="true"><span class="num__n">{{ label() }}</span><span class="num__rule"></span></span>
+}
+<h2 class="h2" [attr.id]="headingId()"><fc-accent [text]="title()" /></h2>
+<ng-content />

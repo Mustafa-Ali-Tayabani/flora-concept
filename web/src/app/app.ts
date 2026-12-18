@@ -5,26 +5,16 @@ import { AnalyticsService } from './core/analytics/analytics.service';
 import { ConsentService } from './core/consent/consent.service';
 import { FxService } from './core/fx/fx.service';
 import { SiteStore } from './core/site/site.store';
-import { CookieBanner } from './layout/cookie-banner';
+import { CookieBanner } from './layout/cookie-banner/cookie-banner';
 import { Footer } from './layout/footer/footer';
 import { Header } from './layout/header/header';
-import { MobileBar } from './layout/mobile-bar';
+import { MobileBar } from './layout/mobile-bar/mobile-bar';
 
 @Component({
   selector: 'fc-root',
   imports: [RouterOutlet, Header, Footer, MobileBar, CookieBanner],
-  template: `
-    <a class="skip-link" href="#main">{{ t().skipLink }}</a>
-    <div class="scroll-progress" aria-hidden="true"></div>
-    <fc-header />
-    <main id="main" tabindex="-1">
-      <router-outlet />
-    </main>
-    <fc-footer />
-    <fc-mobile-bar />
-    <fc-cookie-banner />
-  `,
-  styles: `main { display: block; outline: none; }`,
+  templateUrl: './app.html',
+  styleUrl: './app.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class App {

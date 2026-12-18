@@ -1,0 +1,5 @@
+:host { display: block; }
+.logos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 20px; }
+.logo { background: transparent; filter: grayscale(1); opacity: 0.85; }
+.logo ::ng-deep img { object-fit: contain; }
+@media (max-width: 640px) { .logos { grid-template-columns: repeat(3, 1fr); } }

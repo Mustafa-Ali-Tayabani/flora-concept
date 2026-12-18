@@ -141,6 +141,21 @@ function clean(node, where) {
   return out;
 }
 
+/**
+ * French typography: a narrow no-break space (U+202F) before ? ! ; : and inside « »,
+ * so the punctuation never wraps alone onto the next line on small screens.
+ * The visible text is unchanged; only the kind of space differs.
+ */
+const STRUCTURAL = new Set(['_type', '_key', '_ref', 'slug', 'src', 'href', 'url', 'e164', 'email', 'lang', 'template', 'style', 'listItem', 'marks']);
+function frenchSpacing(node, key) {
+  if (typeof node === 'string') return STRUCTURAL.has(key) ? node : node.replace(/[ \u00A0]+([?!;:»])/g, '\u202F$1').replace(/« +/g, '«\u202F');
+  if (Array.isArray(node)) return node.map((n) => frenchSpacing(n, key));
+  if (!node || typeof node !== 'object') return node;
+  const out = {};
+  for (const [k, v] of Object.entries(node)) out[k] = frenchSpacing(v, k);
+  return out;
+}
+
 /** Drops list items and sections whose content was only client placeholders. */
 function prune(page) {
   const keepItem = (it) => it.lead || !isEmptyRich(it.text);
@@ -231,17 +246,18 @@ for (const raw of pages) {
   if (!raw.slug) continue;
   if (slugs.has(raw.slug)) throw new Error(`Duplicate slug ${raw.slug}`);
   slugs.add(raw.slug);
-  const page = prune(clean(raw, raw.slug));
+  const cleaned = prune(clean(raw, raw.slug));
+  const page = cleaned.lang === 'en' ? cleaned : frenchSpacing(cleaned);
   const file = fileForSlug(page.slug);
   await writeFile(join(OUT, 'pages', `${file}.json`), JSON.stringify(page));
   index.pages.push({ slug: page.slug, file, lang: page.lang, alternates: page.alternates, template: page.template, ...(page.seo?.noindex ? { noindex: true } : {}), ...(page.updatedAt ? { updatedAt: page.updatedAt } : {}) });
 }
 for (const raw of publishedPosts) {
-  const post = clean(raw, `/blog/${raw.slug}/`);
+  const post = frenchSpacing(clean(raw, `/blog/${raw.slug}/`));
   await writeFile(join(OUT, 'posts', `${post.slug}.json`), JSON.stringify(post));
   index.posts.push({ slug: post.slug, title: post.title, excerpt: post.excerpt ?? '', pubDate: post.pubDate, ...(post.image ? { image: post.image } : {}), ...(post.updatedAt ? { updatedAt: post.updatedAt } : {}) });
 }
-await writeFile(join(OUT, 'settings.json'), JSON.stringify(clean(settings.fr, 'settings')));
+await writeFile(join(OUT, 'settings.json'), JSON.stringify(frenchSpacing(clean(settings.fr, 'settings'))));
 if (settings.en) await writeFile(join(OUT, 'settings.en.json'), JSON.stringify(clean(settings.en, 'settings.en')));
 await writeFile(join(OUT, 'index.json'), JSON.stringify(index));
 

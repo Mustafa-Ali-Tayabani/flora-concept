@@ -1,0 +1,38 @@
+@let s = section();
+@if (standalone()) {
+  <div class="split">
+    <div class="stack" style="--gap: 14px">
+      <span class="big-n" aria-hidden="true">{{ num().toString().padStart(2, '0') }}</span>
+      <h2 class="h2" [id]="s.anchor + '-title'"><fc-accent [text]="s.title!" /></h2>
+    </div>
+    <ng-container *ngTemplateOutlet="list" />
+  </div>
+} @else {
+  <div class="split" data-faqwrap>
+    <div class="sticky side">
+      <fc-section-head [title]="s.title!" [num]="num()" [side]="true" />
+      <div class="promo">
+        <fc-branch class="promo__art" color="#3d5a40" />
+        <div class="promo__bar" aria-hidden="true"><span data-faqbar></span><span class="promo__count" data-faqcount>01 / {{ s.items.length.toString().padStart(2, '0') }}</span></div>
+        <p class="promo__title"><fc-accent [text]="t().cta.finalLine" /></p>
+        <a class="btn btn--primary btn--sm" [routerLink]="t().routes.quote">{{ t().header.megaCta }} <fc-leaf /></a>
+      </div>
+    </div>
+    <ng-container *ngTemplateOutlet="list" />
+  </div>
+}
+
+<ng-template #list>
+  <div class="list">
+    @for (f of s.items; track f._key; let i = $index) {
+      <details open>
+        <summary>
+          <span class="q-n" aria-hidden="true">{{ (i + 1).toString().padStart(2, '0') }}</span>
+          <h3 class="q">{{ f.question }}</h3>
+          <span class="leaf-dot" aria-hidden="true"><fc-leaf /></span>
+        </summary>
+        <div class="a prose prose--muted"><fc-rich-text [value]="f.answer" /></div>
+      </details>
+    }
+  </div>
+</ng-template>

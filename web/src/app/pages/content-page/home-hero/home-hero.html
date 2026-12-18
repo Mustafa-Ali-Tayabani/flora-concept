@@ -1,0 +1,23 @@
+@let p = page();
+<section class="home-hero" aria-labelledby="page-title">
+  <div class="home-hero__media" data-parallax>
+    <!-- Full-viewport photo: never the LCP element (Chrome ignores it, the H1 is), so no fetchpriority competing with fonts. -->
+    <fc-photo class="home-hero__img" [image]="p.heroImage" loading="eager" sizes="100vw" position="60% 50%" />
+  </div>
+  <div class="home-hero__shade" aria-hidden="true"></div>
+  <div class="home-hero__inner">
+    <div class="home-hero__grid">
+      <div class="home-hero__left">
+        <span class="pill">{{ t().hero.regions }}</span>
+        <h1 class="h1 home-hero__h1" id="page-title"><fc-accent [text]="p.h1" /></h1>
+      </div>
+      <div class="glass">
+        <div class="glass__text"><fc-rich-text [value]="p.answer" /></div>
+        <fc-cta-buttons />
+        @if (p.microProof?.length) {
+          <p class="glass__proof"><fc-rich-text [value]="p.microProof" [inline]="true" /></p>
+        }
+      </div>
+    </div>
+  </div>
+</section>
