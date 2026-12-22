@@ -8,6 +8,13 @@ name: Deploy (SFTP)
 # The quote form's devis.config.php is NOT deployed: it lives one level above
 # the site folder and is uploaded once by hand (server/devis.config.example.php).
 on:
+  # Every push to main goes online.
+  push:
+    branches: [main]
+  # Blog posts with a future date appear when a rebuild runs after that date:
+  # Monday and Thursday 05:00 UTC, never at the weekend (brief §4).
+  schedule:
+    - cron: '0 5 * * 1,4'
   workflow_dispatch:
     inputs:
       delete:

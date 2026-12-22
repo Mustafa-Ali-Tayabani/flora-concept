@@ -56,7 +56,7 @@ Requires **Node ≥ 24.15** (see `.nvmrc`; Angular 22 refuses older versions). O
 - **Client data** that fills a `{{A_FOURNIR}}` lives in `content/client-data.json` (exact find/replace on the delivered Markdown, each with its source: registry, client confirmation, implementation). Never put an unverified value there.
 - **`{{A_FOURNIR}}`** still missing is a `pending` node. Production builds remove it, along with any sentence, list item or section left empty, and `content:guard` reports it. Sections that depend on client approvals (Réalisations, logos, team, key figures, timeline) appear automatically once their data exists. `CONTENT_PREVIEW=1 npm run build` shows the placeholders as « À fournir » chips for client review.
 - **Réalisations** (`/realisations/`, `/en/projects/`): one `project` page per client story (`content/seed/pages/r-*.json`, imported verbatim from the « Retour de chantier » documents; photos in `content/media/originals/real-*`, re-encoded without EXIF/GPS). The build fills the Réalisations list, the « Réalisations » block of every page listed in a project's `services` (3 at most, by `order`) and the « See also » cards of each project. In Sanity: *Réalisations (retours de chantier)*. Client names and photos require the client's written approval.
-- **Blog**: a post with a future `pubDate` does not exist anywhere (no page, listing or sitemap entry). A rebuild publishes it once its date has passed. The Monday/Thursday 05:00 UTC automatic rebuild is **not active yet**: it will move to the SFTP deploy workflow once that is in use.
+- **Blog**: a post with a future `pubDate` does not exist anywhere (no page, listing or sitemap entry). A rebuild publishes it once its date has passed. The SFTP deploy workflow rebuilds on **Mondays and Thursdays at 05:00 UTC**.
 
 ## Languages (French default, English)
 
@@ -97,7 +97,7 @@ There are no service bindings: the browser calls `/api/devis` on the same origin
 
 ## Deployment (Apache + PHP over SFTP)
 
-`.github/workflows/deploy-ftp.yml` (Actions → Deploy (SFTP) → Run workflow) builds, tests, audits and uploads `web/dist/web/browser/` over SFTP with `lftp`: assets first, then HTML and `.htaccess`. Tick **delete** to remove remote files that are not in the build (`.well-known/` is always kept).
+`.github/workflows/deploy-ftp.yml` runs on every push to `main`, on Mondays and Thursdays at 05:00 UTC (scheduled blog posts) and by hand (Actions → Deploy (SFTP) → Run workflow). It builds, tests, audits and uploads `web/dist/web/browser/` over SFTP with `lftp`: assets first, then HTML and `.htaccess`. Tick **delete** to remove remote files that are not in the build (`.well-known/` is always kept).
 
 - **Pre-launch (default)**: until the domain is connected, the build works on any address the host serves it from (no forced HTTPS or canonical-host redirect, no HSTS) and is kept out of search engines (`X-Robots-Tag: noindex` + `robots.txt Disallow: /`). **At launch**: set the repository variables `SITE_URL` (e.g. `https://www.example.fr`) and `SITE_LIVE=true`, then run the workflow again. Locally: `SITE_PRELAUNCH=true npm run build`.
 - **Secrets**: `FTP_SERVER`, `FTP_USERNAME`, `FTP_PASSWORD`, `FTP_DIR` (site folder relative to the FTP account root, e.g. `sites/floraconcept.fr/`), `SANITY_READ_TOKEN` (if the dataset is private).
