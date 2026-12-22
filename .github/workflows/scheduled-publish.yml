@@ -1,11 +1,9 @@
-name: Scheduled publish (Vercel)
+name: Rebuild Vercel (manual)
 
-# Blog posts are published by rebuilding the site when their pubDate has
-# arrived: Monday and Thursday 05:00 UTC, never at the weekend (brief §4).
-# The build itself runs on Vercel; this only calls the project's Deploy Hook.
+# Calls the Vercel project's Deploy Hook (secret VERCEL_DEPLOY_HOOK_URL).
+# The Monday/Thursday schedule for blog posts (brief §4) is switched off: the
+# production site moves to Apache hosting, where deploy-ftp.yml will take it over.
 on:
-  schedule:
-    - cron: '0 5 * * 1,4'
   workflow_dispatch:
 
 permissions: {}
