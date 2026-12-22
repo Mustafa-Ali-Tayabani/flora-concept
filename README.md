@@ -5,7 +5,7 @@ Static, SEO/AI-first website for Flora Concept (B2B interior landscaping, PACA +
 - **Angular 22** (standalone, zoneless, signals), **prerendered to static HTML** (SSG): every word is in the served HTML, no server runtime.
 - **Sanity** (Studio v6) as the CMS, read **at build time only**.
 - **Vercel** hosting (services): the `web` service (static site + the quote function `web/api/devis.mjs`) and the `studio` service (Sanity Studio at `/studio`).
-- **Apache + PHP hosting** (Infomaniak, over SFTP) is supported: same build, `.htaccess` + `server/api/devis.php`.
+- **Apache + PHP hosting** (OVH shared hosting, over SFTP) is supported: same build, `.htaccess` + `server/api/devis.php`.
 
 Read the brief first: `design/uploads/floraconcept-livraison-dev-2026-10-08/READ-ME-FIRST.md` and `DEV-REQUIREMENTS.md`. Every rule below comes from them.
 
@@ -100,7 +100,7 @@ There are no service bindings: the browser calls `/api/devis` on the same origin
 `.github/workflows/deploy-ftp.yml` runs on every push to `main`, on Mondays and Thursdays at 05:00 UTC (scheduled blog posts) and by hand (Actions → Deploy (SFTP) → Run workflow). It builds, tests, audits and uploads `web/dist/web/browser/` over SFTP with `lftp`: assets first, then HTML and `.htaccess`. Tick **delete** to remove remote files that are not in the build (`.well-known/` is always kept).
 
 - **Pre-launch (default)**: until the domain is connected, the build works on any address the host serves it from (no forced HTTPS or canonical-host redirect, no HSTS) and is kept out of search engines (`X-Robots-Tag: noindex` + `robots.txt Disallow: /`). **At launch**: set the repository variables `SITE_URL` (e.g. `https://www.example.fr`) and `SITE_LIVE=true`, then run the workflow again. Locally: `SITE_PRELAUNCH=true npm run build`.
-- **Secrets**: `FTP_SERVER`, `FTP_USERNAME`, `FTP_PASSWORD`, `FTP_DIR` (site folder relative to the FTP account root, e.g. `sites/floraconcept.fr/`), `SANITY_READ_TOKEN` (if the dataset is private).
+- **Secrets**: `FTP_SERVER`, `FTP_USERNAME`, `FTP_PASSWORD`, `FTP_DIR` (site folder relative to the FTP account root, e.g. `www/`), `SANITY_READ_TOKEN` (if the dataset is private).
 - **Variables**: `SANITY_PROJECT_ID`, `SANITY_DATASET`, `SITE_URL`, `GTM_ID`, `STRICT_CONTENT` (`true` for go-live).
 - **Quote endpoint**: copy `server/devis.config.example.php` to `devis.config.php` **one level above** the site folder, then fill in the recipients, sender and salt. Requires PHP ≥ 8.1 and a working `mail()` (SPF/DKIM on the sending domain). It has not been tested on the host yet: send a test request after the first deploy.
 - **Legacy domains**: each build writes `web/dist/redirects/floraconcept.com.htaccess` and `vegetaloffice.fr.htaccess` (also uploaded as a workflow artefact). Install them at the root of each old domain, then run `npm run test:redirects`.

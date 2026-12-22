@@ -4,7 +4,7 @@ name: Deploy (SFTP)
 # Pre-launch by default (see SITE_PRELAUNCH below). At launch: set the
 # repository variables SITE_URL (e.g. https://www.example.fr) and SITE_LIVE=true.
 # Secrets: FTP_SERVER, FTP_USERNAME, FTP_PASSWORD, FTP_DIR (site folder,
-# relative to the FTP account's root, e.g. sites/floraconcept.fr/).
+# relative to the FTP account's root, e.g. www/ on OVH).
 # The quote form's devis.config.php is NOT deployed: it lives one level above
 # the site folder and is uploaded once by hand (server/devis.config.example.php).
 on:
@@ -65,7 +65,7 @@ jobs:
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
           FTP_DIR: ${{ secrets.FTP_DIR }}
         run: |
-          for v in FTP_SERVER FTP_USERNAME FTP_PASSWORD FTP_DIR; do
+          for v in FTP_SERVER FTP_USERNAME FTP_PASSWORD; do
             test -n "${!v}" || { echo "::error::Missing repository secret $v"; exit 1; }
           done
 
@@ -74,7 +74,8 @@ jobs:
           FTP_SERVER: ${{ secrets.FTP_SERVER }}
           FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
           LFTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
-          FTP_DIR: ${{ secrets.FTP_DIR }}
+          # OVH shared hosting serves www/ by default.
+          FTP_DIR: ${{ secrets.FTP_DIR || 'www/' }}
           DELETE: ${{ inputs.delete && '--delete' || '' }}
         run: |
           sudo apt-get install -y -qq lftp >/dev/null
