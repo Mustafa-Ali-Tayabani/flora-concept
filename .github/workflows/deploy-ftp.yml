@@ -1,0 +1,85 @@
+name: Deploy (SFTP)
+
+# Builds the site and uploads it to the Apache + PHP hosting over SFTP.
+# Secrets: FTP_SERVER, FTP_USERNAME, FTP_PASSWORD, FTP_DIR (site folder,
+# relative to the FTP account's root, e.g. sites/floraconcept.fr/).
+# The quote form's devis.config.php is NOT deployed: it lives one level above
+# the site folder and is uploaded once by hand (server/devis.config.example.php).
+on:
+  workflow_dispatch:
+    inputs:
+      delete:
+        description: 'Delete remote files that are not in the build (old site files). .well-known/ is always kept.'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SANITY_PROJECT_ID: ${{ vars.SANITY_PROJECT_ID }}
+      SANITY_DATASET: ${{ vars.SANITY_DATASET || 'production' }}
+      SANITY_READ_TOKEN: ${{ secrets.SANITY_READ_TOKEN }}
+      SITE_URL: ${{ vars.SITE_URL }}
+      GTM_ID: ${{ vars.GTM_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+
+      # STRICT_CONTENT=true (repository variable) refuses to build while client
+      # data is missing.
+      - name: Build
+        run: |
+          if [ "${{ vars.STRICT_CONTENT }}" = "true" ]; then npm run build:strict; else npm run build; fi
+      - run: npm run audit:site
+
+      - name: Check deploy secrets
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FTP_DIR: ${{ secrets.FTP_DIR }}
+        run: |
+          for v in FTP_SERVER FTP_USERNAME FTP_PASSWORD FTP_DIR; do
+            test -n "${!v}" || { echo "::error::Missing repository secret $v"; exit 1; }
+          done
+
+      - name: Upload over SFTP
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          LFTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FTP_DIR: ${{ secrets.FTP_DIR }}
+          DELETE: ${{ inputs.delete && '--delete' || '' }}
+        run: |
+          sudo apt-get install -y -qq lftp >/dev/null
+          # Two passes: assets first, then HTML and .htaccess, so a visitor never
+          # gets a new page that points to a file not uploaded yet.
+          lftp -u "$FTP_USERNAME" --env-password "sftp://$FTP_SERVER" <<EOF
+          set sftp:auto-confirm yes
+          set net:max-retries 3
+          set net:timeout 30
+          set cmd:fail-exit yes
+          mirror --reverse --parallel=4 --no-perms --exclude-glob *.html --exclude-glob .htaccess web/dist/web/browser/ "$FTP_DIR"
+          mirror --reverse --parallel=4 --no-perms --verbose=1 $DELETE --exclude-glob .well-known/ web/dist/web/browser/ "$FTP_DIR"
+          bye
+          EOF
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: legacy-domain-redirects
+          path: web/dist/redirects/
+          if-no-files-found: ignore

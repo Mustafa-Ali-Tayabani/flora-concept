@@ -5,7 +5,7 @@ Static, SEO/AI-first website for Flora Concept (B2B interior landscaping, PACA +
 - **Angular 22** (standalone, zoneless, signals), **prerendered to static HTML** (SSG): every word is in the served HTML, no server runtime.
 - **Sanity** (Studio v6) as the CMS, read **at build time only**.
 - **Vercel** hosting (services): the `web` service (static site + the quote function `web/api/devis.mjs`) and the `studio` service (Sanity Studio at `/studio`).
-- **Hostinger** (Apache + PHP) remains supported as an alternative: same build, `.htaccess` + `server/api/devis.php`.
+- **Apache + PHP hosting** (Infomaniak, over SFTP) is supported: same build, `.htaccess` + `server/api/devis.php`.
 
 Read the brief first: `design/uploads/floraconcept-livraison-dev-2026-10-08/READ-ME-FIRST.md` and `DEV-REQUIREMENTS.md`. Every rule below comes from them.
 
@@ -95,13 +95,13 @@ There are no service bindings: the browser calls `/api/devis` on the same origin
 - **Domain**: add `www.floraconcept.fr` and the bare domain in Vercel, and redirect the bare domain to `www`.
 - Preview deployments are sent with `X-Robots-Tag: noindex` by Vercel and use the production canonical, so they never compete with the live site.
 
-## Deployment (Hostinger, alternative)
+## Deployment (Apache + PHP over SFTP)
 
-`.github/workflows/deploy-hostinger.yml` (manual) builds, tests, audits and rsyncs `web/dist/web/browser/` to the web root over SSH.
+`.github/workflows/deploy-ftp.yml` (Actions → Deploy (SFTP) → Run workflow) builds, tests, audits and uploads `web/dist/web/browser/` over SFTP with `lftp`: assets first, then HTML and `.htaccess`. Tick **delete** to remove remote files that are not in the build (`.well-known/` is always kept).
 
-- **Secrets**: `HOSTINGER_SSH_KEY`, `HOSTINGER_HOST`, `HOSTINGER_USER`, `HOSTINGER_PORT` (default 65002), `HOSTINGER_PATH` (e.g. `/home/u123/domains/floraconcept.fr/public_html`), `SANITY_READ_TOKEN` (if the dataset is private).
+- **Secrets**: `FTP_SERVER`, `FTP_USERNAME`, `FTP_PASSWORD`, `FTP_DIR` (site folder relative to the FTP account root, e.g. `sites/floraconcept.fr/`), `SANITY_READ_TOKEN` (if the dataset is private).
 - **Variables**: `SANITY_PROJECT_ID`, `SANITY_DATASET`, `SITE_URL`, `GTM_ID`, `STRICT_CONTENT` (`true` for go-live).
-- **Quote endpoint**: copy `server/devis.config.example.php` to `devis.config.php` **one level above** `public_html`, then fill in the recipients, sender and salt. Requires PHP ≥ 8.1 and a working `mail()` (SPF/DKIM on the sending domain). It has not been tested on the host yet: send a test request after the first deploy.
+- **Quote endpoint**: copy `server/devis.config.example.php` to `devis.config.php` **one level above** the site folder, then fill in the recipients, sender and salt. Requires PHP ≥ 8.1 and a working `mail()` (SPF/DKIM on the sending domain). It has not been tested on the host yet: send a test request after the first deploy.
 - **Legacy domains**: each build writes `web/dist/redirects/floraconcept.com.htaccess` and `vegetaloffice.fr.htaccess` (also uploaded as a workflow artefact). Install them at the root of each old domain, then run `npm run test:redirects`.
   - All 40 lines of `REDIRECTIONS.md`, plus every URL the old sitemaps still publish (checked 25/10/2026: nothing is missing).
   - Draft targets are mapped to the approved slugs. `/bouquets-fleurs-naturelles-artificielles/` goes to `/abonnement-fleurs-entreprise/`, decided from the old page's content (see `scripts/lib/redirects.mjs`).
