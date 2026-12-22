@@ -1,6 +1,8 @@
 name: Deploy (SFTP)
 
 # Builds the site and uploads it to the Apache + PHP hosting over SFTP.
+# Pre-launch by default (see SITE_PRELAUNCH below). At launch: set the
+# repository variables SITE_URL (e.g. https://www.example.fr) and SITE_LIVE=true.
 # Secrets: FTP_SERVER, FTP_USERNAME, FTP_PASSWORD, FTP_DIR (site folder,
 # relative to the FTP account's root, e.g. sites/floraconcept.fr/).
 # The quote form's devis.config.php is NOT deployed: it lives one level above
@@ -29,6 +31,9 @@ jobs:
       SANITY_DATASET: ${{ vars.SANITY_DATASET || 'production' }}
       SANITY_READ_TOKEN: ${{ secrets.SANITY_READ_TOKEN }}
       SITE_URL: ${{ vars.SITE_URL }}
+      # Until the domain is connected (repository variable SITE_LIVE=true), the
+      # site works on any address and is kept out of search engines.
+      SITE_PRELAUNCH: ${{ vars.SITE_LIVE == 'true' && 'false' || 'true' }}
       GTM_ID: ${{ vars.GTM_ID }}
     steps:
       - uses: actions/checkout@v4

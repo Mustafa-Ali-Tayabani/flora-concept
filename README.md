@@ -99,6 +99,7 @@ There are no service bindings: the browser calls `/api/devis` on the same origin
 
 `.github/workflows/deploy-ftp.yml` (Actions → Deploy (SFTP) → Run workflow) builds, tests, audits and uploads `web/dist/web/browser/` over SFTP with `lftp`: assets first, then HTML and `.htaccess`. Tick **delete** to remove remote files that are not in the build (`.well-known/` is always kept).
 
+- **Pre-launch (default)**: until the domain is connected, the build works on any address the host serves it from (no forced HTTPS or canonical-host redirect, no HSTS) and is kept out of search engines (`X-Robots-Tag: noindex` + `robots.txt Disallow: /`). **At launch**: set the repository variables `SITE_URL` (e.g. `https://www.example.fr`) and `SITE_LIVE=true`, then run the workflow again. Locally: `SITE_PRELAUNCH=true npm run build`.
 - **Secrets**: `FTP_SERVER`, `FTP_USERNAME`, `FTP_PASSWORD`, `FTP_DIR` (site folder relative to the FTP account root, e.g. `sites/floraconcept.fr/`), `SANITY_READ_TOKEN` (if the dataset is private).
 - **Variables**: `SANITY_PROJECT_ID`, `SANITY_DATASET`, `SITE_URL`, `GTM_ID`, `STRICT_CONTENT` (`true` for go-live).
 - **Quote endpoint**: copy `server/devis.config.example.php` to `devis.config.php` **one level above** the site folder, then fill in the recipients, sender and salt. Requires PHP ≥ 8.1 and a working `mail()` (SPF/DKIM on the sending domain). It has not been tested on the host yet: send a test request after the first deploy.
